@@ -1,0 +1,104 @@
+project:
+  name: Smart City AQI Forecasting & GRAP Command Centre
+  version: "1.0.0"
+  description: Explainable 24h PM2.5 forecasting with CPCB station data and GRAP recommendations
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  warehouse_path: data/warehouse/aqi_warehouse.duckdb
+  stations_focus:
+    - site_301   # Anand Vihar
+    - site_1420  # Ashok Vihar
+    - site_1560  # Bawana
+    - site_5024  # Alipur
+    - site_103   # CRRI Mathura Road
+
+aqi:
+  # CPCB National AQI PM2.5 breakpoints (24-hr µg/m³)
+  breakpoints_pm25:
+    - [0, 30, 0, 50]       # Good
+    - [31, 60, 51, 100]    # Satisfactory
+    - [61, 90, 101, 200]   # Moderately Polluted
+    - [91, 120, 201, 300]  # Poor
+    - [121, 250, 301, 400] # Very Poor
+    - [251, 380, 401, 500] # Severe (extended)
+  categories:
+    - Good
+    - Satisfactory
+    - Moderately Polluted
+    - Poor
+    - Very Poor
+    - Severe
+
+grap:
+  stages:
+    - stage: 0
+      name: Good / Satisfactory / Moderate
+      aqi_min: 0
+      aqi_max: 200
+      actions: []
+    - stage: 1
+      name: Stage I – Poor
+      aqi_min: 201
+      aqi_max: 300
+      actions:
+        - Enforce dust mitigation at C&D sites
+        - Mechanised road sweeping & water sprinkling
+        - Strict enforcement of vehicle emission norms
+        - Ban open burning of waste / biomass
+    - stage: 2
+      name: Stage II – Very Poor
+      aqi_min: 301
+      aqi_max: 400
+      actions:
+        - Intensify daily mechanised / vacuum sweeping + dust suppressants
+        - Regulated DG set operations (dual-fuel / ECD)
+        - Augment public transport (CNG/electric buses, metro frequency)
+        - Stop use of coal / firewood in hotels & open eateries where possible
+        - Increase parking fees to discourage private vehicles
+    - stage: 3
+      name: Stage III – Severe
+      aqi_min: 401
+      aqi_max: 450
+      actions:
+        - Ban specified dust-generating C&D activities (excavation, demolition, etc.)
+        - Restrict BS-III petrol & BS-IV diesel LMVs in Delhi + key NCR districts
+        - Restrict older diesel MGVs / LCVs (except essential commodities)
+        - Close stone crushers, brick kilns, hot-mix plants in NCR
+        - Intensify public transport and encourage WFH where feasible
+    - stage: 4
+      name: Stage IV – Severe+
+      aqi_min: 451
+      aqi_max: 999
+      actions:
+        - Stop entry of truck traffic into Delhi (except essential commodities)
+        - Ban all construction & demolition activities (with limited exemptions)
+        - Hybrid / online classes for schools (Class VI–IX, XI)
+        - 50% strength / WFH for public offices (as decided by authorities)
+        - Emergency measures as directed by CAQM
+
+model:
+  target: pm25_next_24h   # next-day mean PM2.5
+  horizon_hours: 24
+  test_size_days: 90
+  random_state: 42
+  lgbm_params:
+    n_estimators: 400
+    learning_rate: 0.05
+    num_leaves: 31
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+  xgb_params:
+    n_estimators: 400
+    learning_rate: 0.05
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+
+dashboard:
+  title: "Smart City Command Centre – AQI Forecast & GRAP"
+  default_station: site_301

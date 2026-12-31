@@ -1,0 +1,71 @@
+{
+  "cutoff": "2025-08-02",
+  "feature_cols": [
+    "pm25",
+    "pm25_lag_1",
+    "pm25_lag_2",
+    "pm25_lag_3",
+    "pm25_lag_7",
+    "pm25_lag_14",
+    "pm25_roll_mean_3",
+    "pm25_roll_mean_7",
+    "pm25_roll_mean_14",
+    "pm25_roll_std_3",
+    "pm25_roll_std_7",
+    "pm25_roll_max_3",
+    "pm25_roll_max_7",
+    "pm25_delta_1",
+    "pm25_delta_7",
+    "RH",
+    "WS",
+    "AT",
+    "RH_lag_1",
+    "WS_lag_1",
+    "AT_lag_1",
+    "RH_roll_mean_3",
+    "WS_roll_mean_3",
+    "AT_roll_mean_3",
+    "dow",
+    "month",
+    "day",
+    "is_weekend",
+    "is_winter",
+    "is_diwali_window"
+  ],
+  "models": [
+    {
+      "label": "LightGBM",
+      "n": 450,
+      "mae": 15.94,
+      "rmse": 27.68,
+      "r2": 0.7952,
+      "very_poor_recall": 0.817,
+      "severe_recall": 0.13,
+      "very_poor_true_rate": 0.207,
+      "severe_true_rate": 0.051
+    },
+    {
+      "label": "XGBoost",
+      "n": 450,
+      "mae": 16.8,
+      "rmse": 28.44,
+      "r2": 0.7838,
+      "very_poor_recall": 0.731,
+      "severe_recall": 0.13,
+      "very_poor_true_rate": 0.207,
+      "severe_true_rate": 0.051
+    },
+    {
+      "label": "Ensemble",
+      "n": 450,
+      "mae": 16.2,
+      "rmse": 27.81,
+      "r2": 0.7933,
+      "very_poor_recall": 0.742,
+      "severe_recall": 0.13,
+      "very_poor_true_rate": 0.207,
+      "severe_true_rate": 0.051
+    }
+  ],
+  "champion": "Ensemble"
+}
